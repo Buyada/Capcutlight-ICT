@@ -1,0 +1,48 @@
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.0.21"
+    }
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+        // ✅ Ajout du dépôt ffmpeg-kit
+        maven { url 'https://oss.sonatype.org/content/repositories/releases/' }
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+        
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+
+        maven { url "https://jitpack.io" }
+        maven { url "https://githubusercontent.com" }
+        
+        maven { url "$rootDir/../node_modules/react-native/android" }
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+subprojects {
+    project.configurations.configureEach { configuration ->
+        configuration.resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+            if (details.requested.group == 'com.arthenica' && details.requested.name.startsWith('ffmpeg-kit')) {
+                // Force l'utilisation exacte de la version du miroir
+                details.useVersion '6.0-2'
+            }
+        }
+    }
+}
